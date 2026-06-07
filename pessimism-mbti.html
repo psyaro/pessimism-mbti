@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ペシミズムMBTI — 絶望の16類型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e0e;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --line: #2a2a2a;
+  --line2: #383838;
+  --text: #e8e4de;
+  --text2: #888;
+  --text3: #555;
+  --accent: #c8b89a;
+  --accent2: #8a7a6a;
+  --danger: #9a6a5a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 300;
+  min-height: 100vh;
+  letter-spacing: 0.03em;
+}
+
+.screen { display: none; }
+.screen.active { display: flex; }
+
+/* ─── INTRO ─── */
+#intro {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.intro-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 2.5rem;
+}
+
+.intro-title {
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.intro-title em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.intro-sub {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.9;
+  max-width: 480px;
+  margin: 0 auto 3rem;
+}
+
+.intro-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  margin-bottom: 3rem;
+  letter-spacing: 0.1em;
+}
+
+.btn-start {
+  background: transparent;
+  border: 1px solid var(--line2);
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  padding: 14px 40px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+}
+
+.btn-start:hover {
+  border-color: var(--accent2);
+  color: var(--accent);
+}
+
+/* ─── QUIZ ─── */
+#quiz {
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 0;
+}
+
+.quiz-header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.quiz-logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.quiz-progress-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+}
+
+.quiz-progress-bar {
+  height: 1px;
+  background: var(--line);
+  flex-shrink: 0;
+}
+
+.quiz-progress-fill {
+  height: 1px;
+  background: var(--accent2);
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.quiz-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 2rem;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.q-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.15em;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.q-meta-tag {
+  color: var(--accent2);
+  border: 1px solid var(--line2);
+  padding: 2px 8px;
+  font-size: 9px;
+}
+
+.q-text {
+  font-size: clamp(16px, 3vw, 20px);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 2.5rem;
+}
+
+.q-text.meta-q {
+  color: var(--text2);
+  font-size: clamp(14px, 2.5vw, 17px);
+  font-style: italic;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice {
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--line);
+  padding: 1rem 1.25rem;
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 300;
+  font-size: 14px;
+  color: var(--text2);
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.7;
+  transition: all 0.2s;
+  letter-spacing: 0.03em;
+}
+
+.choice:hover {
+  border-left-color: var(--accent2);
+  color: var(--text);
+  padding-left: 1.75rem;
+}
+
+.choice.selected {
+  border-left-color: var(--accent);
+  color: var(--text);
+  padding-left: 1.75rem;
+  background: rgba(200,184,154,0.04);
+}
+
+.quiz-footer {
+  padding: 1.5rem 2rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.btn-nav {
+  background: transparent;
+  border: 1px solid var(--line2);
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-nav:hover:not(:disabled) {
+  border-color: var(--line2);
+  color: var(--text2);
+}
+
+.btn-nav:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.btn-nav.primary {
+  border-color: var(--accent2);
+  color: var(--accent);
+}
+
+.btn-nav.primary:hover:not(:disabled) {
+  background: rgba(200,184,154,0.06);
+}
+
+.btn-nav.primary:disabled {
+  border-color: var(--line);
+  color: var(--text3);
+  opacity: 0.4;
+}
+
+/* ─── RESULT ─── */
+#result {
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.result-header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result-logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.result-body {
+  flex: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 4rem 2rem 3rem;
+}
+
+.result-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.result-name {
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.result-code {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--accent2);
+  letter-spacing: 0.2em;
+  margin-bottom: 2.5rem;
+}
+
+.result-divider {
+  height: 1px;
+  background: var(--line);
+  margin-bottom: 2.5rem;
+}
+
+.result-desc {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text2);
+  margin-bottom: 2rem;
+}
+
+.result-comment {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.75;
+  border-left: 2px solid var(--accent2);
+  padding-left: 1.25rem;
+  margin-bottom: 3rem;
+  font-weight: 400;
+}
+
+.result-dims {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.dim-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  letter-spacing: 0.1em;
+}
+
+.result-footer-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  opacity: 0.5;
+  margin-bottom: 2.5rem;
+  font-style: italic;
+}
+
+.result-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-retry {
+  background: transparent;
+  border: 1px solid var(--line2);
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-retry:hover {
+  border-color: var(--accent2);
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .quiz-body { padding: 2rem 1.25rem; }
+  .result-body { padding: 2.5rem 1.25rem 2rem; }
+  .quiz-footer { padding: 1.25rem; }
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro" class="screen active">
+  <div class="intro-eyebrow">Pessimism MBTI — 絶望の16類型</div>
+  <h1 class="intro-title">あなたは何に<br><em>気づいていない</em>か</h1>
+  <p class="intro-sub">
+    15の問いに答えてください。<br>
+    正直に答える必要はありません。<br>
+    ただ、どれを選んだかは、覚えておいてください。
+  </p>
+  <div class="intro-meta">15 questions &nbsp;/&nbsp; 約3分 &nbsp;/&nbsp; 結果は16通り</div>
+  <button class="btn-start" onclick="startQuiz()">はじめる</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-logo">Pessimism MBTI</div>
+    <div class="quiz-progress-text" id="prog-text">Q1 / 15</div>
+  </div>
+  <div class="quiz-progress-bar">
+    <div class="quiz-progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="quiz-body fade-in" id="quiz-body">
+    <div class="q-meta">
+      <span id="q-num">Q01</span>
+      <span class="q-meta-tag" id="q-tag">—</span>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+  </div>
+  <div class="quiz-footer">
+    <button class="btn-nav" id="btn-prev" onclick="prev()">← 戻る</button>
+    <button class="btn-nav primary" id="btn-next" onclick="next()" disabled>次へ →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div class="result-header">
+    <div class="result-logo">Pessimism MBTI</div>
+    <button class="btn-retry" onclick="restart()" style="padding:8px 18px;font-size:9px;">もう一度</button>
+  </div>
+  <div class="result-body fade-in">
+    <div class="result-eyebrow" id="r-layer"></div>
+    <div class="result-name" id="r-name"></div>
+    <div class="result-code" id="r-code"></div>
+    <div class="result-divider"></div>
+    <div class="result-desc" id="r-desc"></div>
+    <div class="result-comment" id="r-comment"></div>
+    <div class="result-dims" id="r-dims"></div>
+    <div class="result-footer-note" id="r-note"></div>
+    <div class="result-actions">
+      <button class="btn-retry" onclick="restart()">もう一度やる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const Qs = [
+  {
+    text: "「好きなことを仕事にする」という言葉を聞いてどう思う？",
+    axis: "E", meta: false,
+    choices: [
+      { text: "正しいと思う。それを目指しているし、目指せている。", val: 2 },
+      { text: "きれいごとだと思う。でも口には出せない空気がある。", val: 0 },
+      { text: "好きなことが何だったか、だんだん思い出せなくなってきた。", val: -1 },
+      { text: "「好きなこと」に経済的価値がないと意味がない、という前提に誰も触れていない。", val: -2 }
+    ]
+  },
+  {
+    text: "SNSで知人の「充実した週末」を見た。",
+    axis: "E", meta: false,
+    choices: [
+      { text: "素直にいいなと思う。刺激になる。", val: 2 },
+      { text: "特に何も感じない。見てはいるけど、何かが動く感じがしない。", val: -1 },
+      { text: "演じているのが少し見える。自分も同じことをしているので。", val: 0 },
+      { text: "「充実」が視覚化されて流通していること自体に、うっすら気持ち悪さがある。", val: -2 }
+    ]
+  },
+  {
+    text: "仕事や勉強で「頑張った」。その後どうなる？",
+    axis: "T", meta: false,
+    choices: [
+      { text: "達成感がある。次の目標を探し始める。", val: 2 },
+      { text: "疲れる。頑張ることのコスパを考え始めてしまう。", val: 0 },
+      { text: "虚無が来る。頑張った先に何があるのか、毎回少し怪しくなる。", val: -1 },
+      { text: "頑張ったという感覚自体が薄い。どこからどこまでが「頑張り」なのかわからない。", val: -2 }
+    ]
+  },
+  {
+    text: "ちなみにこの診断、なぜ受けてる？",
+    axis: "E", meta: true,
+    choices: [
+      { text: "暇だから。暇を埋めるコンテンツとして消費している。", val: -1 },
+      { text: "自分のことを知りたいから。分析された自分の方が、生きている自分より輪郭がはっきりする気がする。", val: 0 },
+      { text: "誰かに送ろうと思って。共有することで何かを伝えたいか、伝えずに済ませたいか。", val: 1 },
+      { text: "わからない。気づいたら始めていた。それが最近いろんなことで多い。", val: -2 }
+    ]
+  },
+  {
+    text: "「将来のために今を犠牲にする」ことについて。",
+    axis: "N", meta: false,
+    choices: [
+      { text: "当然だと思う。投資なので。", val: 2 },
+      { text: "犠牲にしている気はないが、気づいたら今が減っている。", val: 0 },
+      { text: "将来のためと言いながら、将来を信じているのかどうか怪しい。", val: -1 },
+      { text: "今を犠牲にした結果の「将来」が来たとき、たぶん次の将来のためにまた犠牲にする。", val: -2 }
+    ]
+  },
+  {
+    text: "「自分を大切にする」「推し活」「マインドフルネス」などを勧められた。",
+    axis: "N", meta: false,
+    choices: [
+      { text: "良いと思う。取り入れている。", val: 2 },
+      { text: "言葉が軽くなりすぎて、何を言っているのかわからなくなってきた。", val: 0 },
+      { text: "消費行動を自己肯定の言語で包んでいるだけでは、という気がしている。", val: -1 },
+      { text: "そもそも「大切にする自分」が安定して存在している前提が怪しい。", val: -2 }
+    ]
+  },
+  {
+    text: "締め切りや納期が迫っている。",
+    axis: "J", meta: false,
+    choices: [
+      { text: "前もって終わらせている。追われるのが嫌い。", val: 2 },
+      { text: "追い込まれると動ける。それ以外のモードがない。", val: 0 },
+      { text: "焦るが動けない時間がある。その時間がいちばん長い。", val: -1 },
+      { text: "期限が来て、ある程度のものを出す。毎回そうなる。毎回反省する。毎回そうなる。", val: -2 }
+    ]
+  },
+  {
+    text: "Q1〜Q7を振り返って、どう選んでた？",
+    axis: "T", meta: true,
+    choices: [
+      { text: "正直に選んだ。たぶん。", val: 1 },
+      { text: "少し盛った。暗い選択肢を選ぶのに抵抗があった。", val: 2 },
+      { text: "少し暗めに選んだ。そう見られたいのか正直なのか、自分でもわからない。", val: -1 },
+      { text: "どうせ誰かが作った選択肢の中から選んでいるだけなので、「正直かどうか」という問い自体が怪しい。", val: -2 }
+    ]
+  },
+  {
+    text: "「やりたいことリスト」を作ったことがある？",
+    axis: "N", meta: false,
+    choices: [
+      { text: "ある。達成していくのが好き。", val: 2 },
+      { text: "作ったけど、見返したら気持ちが変わっていた。", val: 0 },
+      { text: "作ろうとして、「やりたいこと」が思いつかなくて止まった。", val: -1 },
+      { text: "やりたいことを「リスト化して管理する」という発想自体が、何かを間違えている気がする。", val: -2 }
+    ]
+  },
+  {
+    text: "誰かに感謝された。",
+    axis: "T", meta: false,
+    choices: [
+      { text: "素直に嬉しい。", val: 2 },
+      { text: "照れる。受け取り方がわからない。", val: 1 },
+      { text: "お役に立てて、という感じ。感情的な反応が薄い。", val: -1 },
+      { text: "嬉しいはずなのに感触がうすい。感情の受信感度が全体的に落ちてきた。", val: -2 }
+    ]
+  },
+  {
+    text: "「コスパ」「タイパ」という言葉について。",
+    axis: "J", meta: false,
+    choices: [
+      { text: "普通に使う。効率は大事。", val: 2 },
+      { text: "便利な言葉だとは思うが、何かを切り捨てる言葉でもある。", val: 0 },
+      { text: "効率化した結果、余った時間で何をすればいいか、わからなくなったことがある。", val: -1 },
+      { text: "人生を最適化しようとしている人間が、最適化の目的を問われると黙る。", val: -2 }
+    ]
+  },
+  {
+    text: "この診断の結果、信じる？",
+    axis: "N", meta: true,
+    choices: [
+      { text: "信じる。当たってたら自分の理解が深まるし、外れてたら診断が悪い。", val: 1 },
+      { text: "参考程度に。人間を分類できるとは思っていないけど、傾向くらいは出る。", val: 0 },
+      { text: "信じない。でも結果は最後まで見る。", val: -1 },
+      { text: "「信じる/信じない」を自分が選べる立場だと思っていること自体、もうひとつの問いかもしれない。", val: -2 }
+    ]
+  },
+  {
+    text: "休日に何もしなかった。",
+    axis: "E", meta: false,
+    choices: [
+      { text: "罪悪感がある。何かしなければという感覚が抜けない。", val: 0 },
+      { text: "意図的に休んだ。回復のための選択。", val: 2 },
+      { text: "何もしないつもりはなかったが、気づいたら夕方だった。", val: -1 },
+      { text: "「何もしない」を許可するのに、いちいちエネルギーがいる社会になっている。", val: -2 }
+    ]
+  },
+  {
+    text: "「普通に生きる」ことについて。",
+    axis: "T", meta: false,
+    choices: [
+      { text: "普通が一番難しいし、普通でいられるなら十分だと思う。", val: 1 },
+      { text: "普通が何かわからなくなってきた。", val: 0 },
+      { text: "普通を目指していたはずが、いつの間にか普通のハードルが上がっている。", val: -1 },
+      { text: "「普通」は誰かが設定した水準で、それに乗っかっていることに気づかないまま苦しんでいる人が多い。", val: -2 }
+    ]
+  },
+  {
+    text: "この診断が終わったら、何をする？",
+    axis: "J", meta: true,
+    choices: [
+      { text: "結果を保存かシェアする。", val: 2 },
+      { text: "しばらく結果について考える。", val: 1 },
+      { text: "別のコンテンツに移る。", val: -1 },
+      { text: "何かをしようとして、またこういうものを開いている可能性がある。", val: -2 }
+    ]
+  }
+];
+
+const TYPES = {
+  ISTJ: { name:"ちゃんとしてる廃人", layer:"無自覚の絶望", desc:"期日を守り、領収書を整理し、約束を破らない。でも「なんのために？」と聞かれたら5秒で詰まる。生活が整っているほど、内側の空洞が目立たない。", comment:"あなたの「ちゃんとしてる」は、空洞を隠すための外壁として機能している。", note:"无自覚の絶望 / 義務の完遂が自己の代替" },
+  ISFJ: { name:"やさしさで透明になった人", layer:"無自覚の絶望", desc:"誰かが困っていたら黙って助ける。自分が何をしたいかは後回し、ずっと後回し、気づいたら聞かれたことすらない。いい人すぎて自分がどこにいるかわからない。", comment:"やさしさは本物だと思う。ただその下に自分がいるかどうかは、誰も確認していない。", note:"無自覚の絶望 / 他者への溶解" },
+  ESTJ: { name:"正しさの自動運転", layer:"無自覚の絶望", desc:"KPIを達成し、会議を仕切り、部下を管理する。効率の外にある問いを「感傷的」と切り捨ててきた結果、感傷すら失った。正しいことをやり続けているが、誰のためかはもう覚えていない。", comment:"効率化できないものを「感傷的」と切り捨てているうちに、感傷する能力が落ちた。", note:"無自覚の絶望 / 問い自体をシステムから排除" },
+  ESFJ: { name:"場の空気でできた人", layer:"無自覚の絶望", desc:"グループラインの返信が一番早い。空気を読んで全員が笑える話をする。でも帰り道、自分が今日ひとつも本音を言わなかったことに気づいて、気づいただけで終わる。", comment:"全員が笑える場を作るのが得意な人が、一番笑えていないことがある。", note:"無自覚の絶望 / 承認の集積が自己の代替" },
+  ISFP: { name:"今この瞬間に永住している人", layer:"弱さゆえの絶望", desc:"きれいなものに感動し、おいしいものを食べ、好きな音楽を聴く。充実しているように見える。でもその「今」を積み重ねても何かになるわけではないことを、うすうす知っている。", comment:"今この瞬間に生きているのは正しい。ただ、瞬間の積み重ねが人生になるわけでもない。", note:"弱さゆえの絶望 / 美的瞬間への逃避" },
+  ESFP: { name:"楽しんでる顔の虚無", layer:"弱さゆえの絶望", desc:"イベントに行き、騒いで写真を撮る。でも電車で帰るとき、今日の「楽しかった」が明日には完全に消えていることを知っている。次の予定を入れることが、空白への恐怖への対処法だと気づいていない。", comment:"楽しそうで何より。電車で帰るときどんな顔をしているかは、こちらには見えている。", note:"弱さゆえの絶望 / 刺激による空虚の塗り替え" },
+  ISTP: { name:"仕組みに潜った人", layer:"弱さゆえの絶望", desc:"どんな機械でも分解して理解できる。問題があれば解決できる。「なぜ生きているか」も同じように解けると思っていたが、それは解ける問いではなかった。今は解ける問いだけを解いている。", comment:"解けない問いには近づかないという戦略は合理的で、永遠に機能する。", note:"弱さゆえの絶望 /「どのように」が「なぜ」を回避する" },
+  ESTP: { name:"止まると死ぬと思っている人", layer:"弱さゆえの絶望", desc:"常に何かが起きていないと落ち着かない。リスクを取り、スピードを上げ、次の局面へ移る。それが胆力なのか、静寂への恐怖なのか、本人には区別がついていない。", comment:"動き続けることで何かを振り切っているのか、そもそも何もないのか。止まればわかる。", note:"弱さゆえの絶望 / 行動が内省の代替" },
+  INFP: { name:"理想の自分に住んでいる人", layer:"弱さゆえの絶望", desc:"「本当の自分ならこうするはず」という像を持っている。でも現実の自分はいつもそこに届かない。理想が高いのではなく、理想の中に逃げ込んでいる。", comment:"理想の自分に住んでいると、現実の自分が空き家になっていく。", note:"弱さゆえの絶望 / 想像の自己が現実の自己の代替" },
+  ENFP: { name:"熱量が逃げ道の人", layer:"弱さゆえの絶望", desc:"何かに夢中になるのが得意。でも少し冷めると次を探す。その繰り返しがパターンだと知っていても止められない。「これこそが本物の情熱」と思うたびに、少し前の自分が嘘になる。", comment:"熱量は本物だと思う。ただ毎回「今度こそ」と思っているのも本物。", note:"弱さゆえの絶望 / 可能性への跳躍が自己との対面を回避" },
+  INTJ: { name:"設計図の中の神", layer:"反抗の絶望", desc:"自分の人生を自分で設計できると本気で信じている。感情も、他者も、偶然も、すべて変数として扱えると思っている。でも設計図の外から訪れるものだけが、本当に揺さぶってくる。", comment:"全部を設計できると信じているあなたが、一番設計できていないのは自分自身。", note:"反抗の絶望 / 自己だけで自己を定義しようとする" },
+  INTP: { name:"考えることで存在している人", layer:"反抗の絶望", desc:"「よく考えたら」が口癖。あらゆる問いを分解し、構造を見つけ、定義を疑う。でも「自分がなぜここにいるか」だけは、考えるほど答えが遠ざかる。そこだけ保留にして20年経った。", comment:"保留にしている問いに、そろそろ時効はない。", note:"反抗の絶望 / 抽象への帰依が具体的な自己への責任を回避" },
+  ENTJ: { name:"勝ち続けることで忘れている人", layer:"反抗の絶望", desc:"目標を立て、達成し、次の目標を立てる。立ち止まることが怖いのではなく、立ち止まったとき何が見えるかが怖い。強さが鎧であることに、一番本人が気づいている。", comment:"強い人ほど、弱さを認める言語を持っていないことがある。", note:"反抗の絶望 / 支配と達成が実存的脆弱性を覆い隠す" },
+  ENTP: { name:"何も信じないことが個性の人", layer:"反抗の絶望", desc:"どんな主張も相対化できる。論破が得意で、確信を持っている人を見ると崩したくなる。でも自分は何かを本気で信じたことがあっただろうか、という問いには、議論で返せない。", comment:"何でも相対化できる人が最後に相対化できないのは、自分の虚無。", note:"反抗の絶望 / 懐疑がアイデンティティになった" },
+  INFJ: { name:"呪いみたいに人が見える人", layer:"知りすぎた者の絶望", desc:"初対面で相手の抱えているものがなんとなくわかる。それが便利なのか苦痛なのか、もう区別できない。世界の痛みを受信し続けて、自分の痛みを後回しにしてきた。", comment:"人のことがわかりすぎるのは才能ではなく、ほとんど呪いに近い。", note:"知りすぎた者の絶望 / 倫理段階の高みからの落下" },
+  ENFJ: { name:"人を救うのに忙しくて自分が後回しの人", layer:"知りすぎた者の絶望", desc:"誰かが落ち込んでいたら話を聞く。誰かが迷っていたら一緒に考える。頼られることで存在を確認している。でも自分が崩れそうなとき、「大丈夫です」以外の言葉が出てこない。", comment:"大丈夫じゃないとき「大丈夫です」と言える人が、一番大丈夫じゃない。", note:"知りすぎた者の絶望 / 他者を導く者の逆説" }
+};
+
+const DIM_LABELS = { E:"外向 (E)", I:"内向 (I)", N:"直感 (N)", S:"感覚 (S)", T:"思考 (T)", F:"感情 (F)", J:"判断 (J)", P:"知覚 (P)" };
+
+let cur = 0;
+let answers = Array(Qs.length).fill(null);
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  cur = 0;
+  answers = Array(Qs.length).fill(null);
+  show('quiz');
+  render();
+}
+
+function render() {
+  const q = Qs[cur];
+  document.getElementById('prog-text').textContent = 'Q' + (cur + 1) + ' / ' + Qs.length;
+  document.getElementById('prog-fill').style.width = ((cur / Qs.length) * 100) + '%';
+  document.getElementById('q-num').textContent = 'Q' + String(cur + 1).padStart(2, '0');
+
+  const tag = document.getElementById('q-tag');
+  tag.textContent = q.meta ? 'meta' : q.axis + ' 軸';
+  tag.style.color = q.meta ? 'var(--danger)' : 'var(--accent2)';
+  tag.style.borderColor = q.meta ? 'var(--danger)' : 'var(--line2)';
+
+  const qtext = document.getElementById('q-text');
+  qtext.textContent = q.text;
+  qtext.className = 'q-text' + (q.meta ? ' meta-q' : '');
+
+  const cc = document.getElementById('choices');
+  cc.innerHTML = '';
+  q.choices.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice' + (answers[cur] === c.val ? ' selected' : '');
+    btn.textContent = c.text;
+    btn.onclick = () => {
+      answers[cur] = c.val;
+      document.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('btn-next').disabled = false;
+    };
+    cc.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').disabled = cur === 0;
+  document.getElementById('btn-next').disabled = answers[cur] === null;
+  document.getElementById('btn-next').textContent = cur === Qs.length - 1 ? '結果を見る →' : '次へ →';
+
+  const body = document.getElementById('quiz-body');
+  body.classList.remove('fade-in');
+  void body.offsetWidth;
+  body.classList.add('fade-in');
+}
+
+function next() {
+  if (answers[cur] === null) return;
+  if (cur === Qs.length - 1) { showResult(); return; }
+  cur++;
+  render();
+}
+
+function prev() {
+  if (cur > 0) { cur--; render(); }
+}
+
+function calcType() {
+  const axes = { E: 0, T: 0, N: 0, J: 0 };
+  Qs.forEach((q, i) => {
+    if (answers[i] !== null && !q.meta) axes[q.axis] += answers[i];
+  });
+  const E = axes.E >= 0 ? 'E' : 'I';
+  const N = axes.N >= 0 ? 'N' : 'S';
+  const T = axes.T >= 0 ? 'T' : 'F';
+  const J = axes.J >= 0 ? 'J' : 'P';
+  return { code: E + N + T + J, dims: { E, N, T, J } };
+}
+
+function showResult() {
+  const { code, dims } = calcType();
+  const t = TYPES[code] || TYPES['INTP'];
+
+  document.getElementById('r-layer').textContent = t.layer;
+  document.getElementById('r-name').textContent = t.name;
+  document.getElementById('r-code').textContent = code + '  —  ペシミスト';
+  document.getElementById('r-desc').textContent = t.desc;
+  document.getElementById('r-comment').textContent = t.comment;
+  document.getElementById('r-note').textContent = t.note;
+
+  const dp = document.getElementById('r-dims');
+  dp.innerHTML = '';
+  Object.values(dims).forEach(d => {
+    const span = document.createElement('span');
+    span.className = 'dim-tag';
+    span.textContent = DIM_LABELS[d] || d;
+    dp.appendChild(span);
+  });
+
+  document.getElementById('prog-fill').style.width = '100%';
+  show('result');
+}
+
+function restart() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
